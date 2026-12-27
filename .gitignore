@@ -1,0 +1,6 @@
+# Generated during deployment; do not commit the artwork cache.
+docs/art/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
