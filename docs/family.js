@@ -19,6 +19,7 @@ const PocketFamily = (()=>{
   }
   const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
   function cleanBinderName(value){if(value===null)return null;if(typeof value!=='string')throw Error('Invalid binder name.');const name=value.trim();if(!name||Array.from(name).length>60||/[\u0000-\u001f\u007f-\u009f]/.test(name))throw Error('Enter a binder name of 1–60 characters, without control characters.');return name;}
+  function cleanProfileName(value){if(typeof value!=='string'||/[\u0000-\u001f\u007f-\u009f]/.test(value))throw Error('Enter a profile name of 1–32 characters, without control characters.');const name=value.trim();if(!name||Array.from(name).length>32)throw Error('Enter a profile name of 1–32 characters.');return name;}
   const binderName=p=>p.binder_name??(p.id===(p.owner_id||p.id)?p.name+' · Binder':'Binder '+p.id.slice(0,6));
   const ownerId=p=>p.owner_id||p.id;
   const ownBinder=(s,p)=>!!s&&!!p&&ownerId(p)===s.me;
@@ -48,6 +49,6 @@ const PocketFamily = (()=>{
     async function req(path,body,token){if(!ready)throw Error('Family backend not configured. Follow README.md.');let r;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);try{r=await fetcher(root+path,{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});}catch(e){throw new ApiError('Cannot reach the family server.',0);}finally{clearTimeout(timer);}let d;try{d=await r.json();}catch{d=null;}if(!r.ok)throw new ApiError(d?.msg||d?.message||d?.error_description||d?.error||`Server error ${r.status}`,r.status);return d;}
     return {ready,signIn:(e,p)=>req('/auth/v1/token?grant_type=password',{email:email(e),password:p}),signUp:(e,p,name,invite,binder)=>req('/auth/v1/signup',{email:email(e),password:p,data:{pd_name:name,pd_invite:invite,...(binder?{pd_binder:layout(binder)}:{})}}),refresh:r=>req('/auth/v1/token?grant_type=refresh_token',{refresh_token:r}),rpc:(name,args,t)=>req('/rest/v1/rpc/'+name,args,t)};
   }
-  return Object.freeze({email,salt,key,seal,open,openKey,deviceStore,snapshot,canEdit,overlay,queue,operation,layout,validPosition,samePosition,occupant,pocket,allPositions,copiesOf,locationsOf,dexPosition,firstFree,changeProfile,cleanBinderName,binderName,ownerId,ownBinder,binderGroups,DEFAULT_BINDER,api,ApiError});
+  return Object.freeze({email,salt,key,seal,open,openKey,deviceStore,snapshot,canEdit,overlay,queue,operation,layout,validPosition,samePosition,occupant,pocket,allPositions,copiesOf,locationsOf,dexPosition,firstFree,changeProfile,cleanBinderName,cleanProfileName,binderName,ownerId,ownBinder,binderGroups,DEFAULT_BINDER,api,ApiError});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PocketFamily;

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "PocketDex — My National Dex",
+  "name": "PocketDex — Family Binders",
   "short_name": "PocketDex",
-  "description": "Track your 1,025-Pokémon card binder, online or offline.",
+  "description": "Your family’s Pokémon card binders, online or offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,3 +1,13 @@
+# PocketDex 6.1 — Profile & App Experience update
+
+Existing 6.0 installation: follow [PROFILE-APP-UPDATE.md](PROFILE-APP-UPDATE.md). Run `supabase/upgrade-v6-1-profile-name.sql` once, then deploy the application patch. A new installation can use the updated complete `supabase/schema.sql` followed by the normal master bootstrap.
+
+Every member (including master) can rename their own display name under Settings → Family account → Rename my profile. The change requires internet and updates all their binder group labels on synchronization. Explicit binder names remain unchanged; the default title follows the profile name. Other users cannot change a profile name through this feature. The display name is not the account's login email or ID.
+
+The redesigned standalone PWA has bottom navigation, responsive cards and dialogs, safe-area spacing, and larger touch controls. It uses the existing dark palette. Browser rendering and physical device testing are not verified in the development environment.
+
+---
+
 # PocketDex 6.0 — Multi-Binder Family Edition
 
 An installable iPhone National Pokédex checklist, #0001–#1025, with optional additional physical copies in custom binders. GitHub Pages serves the public application; a dedicated Supabase project stores private family data (including page/slot locations) and authenticates accounts. There is no server to keep running at home. The source and Pokémon artwork may be publicly visible; family names, checkmarks, and passwords are not published with the site. Supabase's Auth handles password hashing and account tokens. Each phone keeps an AES-256-GCM-encrypted cache using a password-derived key (PBKDF2-SHA-256, 600,000 iterations). The app never puts account passwords into GitHub or local storage. A local account selector remembers names and email addresses on that device. Optional trusted-device sign-in for family members stores a non-extractable cache key in IndexedDB, allowing the encrypted cache and refresh token to reopen without entering a password. The master account is not eligible.
@@ -142,7 +152,7 @@ Changing an Auth password through the dashboard or email recovery can invalidate
 node --test tools/vault.test.cjs tools/family.test.cjs tools/app.test.cjs
 ```
 
-The 45 automated tests cover real JavaScript encryption, cached password rejection/tampering, per-binder permissions, multi-binder summary and creation, renaming and client permission logic, REST request construction, mocked cross-device sync, offline changes, master authorization UI, legacy vault behavior, row-major pocket positions, bounds, duplicate-slot prevention, layout safety, migration defaults, fixed National Dex pockets, duplicate tracking and warnings, separate copy moves/removals, read-only copy locations, offline conflicts, trusted-device restoration, sign-out, member-only access, expired/revoked sessions, and non-extractable key cloning. The DOM harness and server are mocked; these tests are NOT proof that live SQL/Auth configuration is correct. The SQL has not been run on a live Supabase project in this development environment. Actual iPhone installation, image downloads, email delivery, and live integration have not been verified. No independent security audit was performed.
+The 50 automated tests cover real JavaScript encryption, cached password rejection/tampering, per-binder permissions, multi-binder summary and creation, renaming and client permission logic, REST request construction, mocked cross-device sync, offline changes, master authorization UI, legacy vault behavior, row-major pocket positions, bounds, duplicate-slot prevention, layout safety, migration defaults, fixed National Dex pockets, duplicate tracking and warnings, separate copy moves/removals, read-only copy locations, offline conflicts, trusted-device restoration, sign-out, member-only access, expired/revoked sessions, and non-extractable key cloning. The DOM harness and server are mocked; these tests are NOT proof that live SQL/Auth configuration is correct. The SQL has not been run on a live Supabase project in this development environment. Actual iPhone installation, image downloads, email delivery, and live integration have not been verified. No independent security audit was performed.
 
 ### Live permission verification (recommended)
 
