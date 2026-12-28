@@ -82,13 +82,41 @@
   $('more').addEventListener('click',showMore);
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))showMore();},{rootMargin:'450px'}).observe($('sentinel'));
   $('next-missing').addEventListener('click',()=>{clearFilters();setFilter('missing');render({reset:true});$('tools').scrollIntoView({block:'start',behavior:'smooth'});});
-  const show = id => {const d=$(id);if(!d.open)d.showModal();};
-  const close = id => {const d=$(id);if(d.open)d.close();};
+  // Primary destinations are non-modal, in-flow tab screens. Real dialogs are
+  // reserved for authentication and focused editing/confirmation tasks.
+  const TABS=[['binder-main','nav-dex'],['profiles','nav-binders'],['page-dialog','nav-pages'],['settings','nav-settings']];
+  const isTab=id=>TABS.some(([screen])=>screen===id);
+  let activeTab='binder-main';
+  function syncTabUI(){
+    $('binder-main').hidden=!session||activeTab!=='binder-main';
+    const index=TABS.findIndex(([screen])=>screen===activeTab);
+    $('app-nav').style.setProperty('--tab-index',String(Math.max(0,index)));
+    for(const [screen,button] of TABS){if(screen===activeTab)$(button).setAttribute('aria-current','page');else $(button).removeAttribute('aria-current');}
+  }
+  function switchTab(id){
+    if(!session||!isTab(id))return;
+    if(id===activeTab&&(id==='binder-main'||$(id).open))return;
+    const previous=activeTab;activeTab=id;
+    if(previous!=='binder-main'&&$(previous).open)$(previous).close();
+    // Change the selected destination before close events from the old tab run.
+    syncTabUI();
+    if(id!=='binder-main'){
+      const d=$(id);
+      if(!d.open)d.show();
+      d.querySelector('h2')?.focus({preventScroll:true});
+    }
+    window.scrollTo(0,0);
+  }
+  const show = id => {if(session&&isTab(id)){switchTab(id);return;}const d=$(id);if(!d.open)d.showModal();};
+  const close = id => {const d=$(id);if(isTab(id)&&id===activeTab&&id!=='binder-main'){if(session){switchTab('binder-main');return;}activeTab='binder-main';syncTabUI();}if(d.open)d.close();};
+  // A native close event may be delivered after another tab has opened. Only
+  // restore the Dex if the closed destination is still the selected one.
+  for(const [id] of TABS.slice(1))$(id).addEventListener('close',()=>{if(activeTab===id&&!$(id).open){activeTab='binder-main';syncTabUI();}});
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
-  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(session&&isTab(d.id))){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close(d.id);}}));
   let idleTimer,hiddenTimer,hiddenSince=0,lastActivity=0;
   const IDLE_MS=5*60*1000,BACKGROUND_MS=60*1000;
-  function refreshLockScreen(){const locked=!session;$('locked-screen').hidden=!locked;$('binder-main').hidden=locked;$('app-nav').hidden=locked;document.body.classList.toggle('signed-in',!locked);$('profile-rename-open').hidden=locked;$('lock-message').textContent=!API.ready?'Family database not configured. Follow the setup guide.':!window.isSecureContext?'Open your HTTPS GitHub Pages address.':'Sign in with your own family password.';$('unlock-open').disabled=!API.ready||!window.isSecureContext;$('join-open').disabled=$('unlock-open').disabled;$('lock-count').textContent=directory().length?`${directory().length} account(s) remembered on this device`:'New phone? Sign in online first.';updateProfileHeader();}
+  function refreshLockScreen(){const locked=!session;$('locked-screen').hidden=!locked;if(locked)activeTab='binder-main';syncTabUI();$('app-nav').hidden=locked;document.body.classList.toggle('signed-in',!locked);$('profile-rename-open').hidden=locked;$('lock-message').textContent=!API.ready?'Family database not configured. Follow the setup guide.':!window.isSecureContext?'Open your HTTPS GitHub Pages address.':'Sign in with your own family password.';$('unlock-open').disabled=!API.ready||!window.isSecureContext;$('join-open').disabled=$('unlock-open').disabled;$('lock-count').textContent=directory().length?`${directory().length} account(s) remembered on this device`:'New phone? Sign in online first.';updateProfileHeader();}
   function rememberedTag(){try{return localStorage.getItem(REMEMBER);}catch{return null;}}
   function forgetDevice(){const tag=rememberedTag();if(tag){localStorage.removeItem(REMEMBER);device.remove(tag).catch(e=>console.warn('Could not remove trusted-device key',e));}if(session)session.remembered=null;}
   function rememberUI(){const s=session,member=s?.data.snapshot.role==='member';$('remember-toggle').hidden=!member;$('remember-toggle').textContent=s?.remembered?'Stop keeping me signed in':'Keep me signed in on this device';$('remember-detail').textContent=!s?'':!member?'Master account always requires manual sign-in.':s.remembered?'This device is trusted. Anyone who can open it can access your collection.':'Enable only on a personal, passcode-protected device. Your password will not be saved.';}
@@ -208,7 +236,7 @@
   $('place-remove').addEventListener('click',()=>{if(placement&&!$('place-remove').disabled&&window.confirm(`Remove ${DEX[placement.id-1].name}${placement.copyId?' extra copy':''} and free its pocket?`))commitPlacement(false,null);});
   function renderBrowse(){const p=activeProfile();if(!p||!p.binder.configured){close('page-dialog');return;}const b=p.binder,page=pageValue('browse-page',b.pages);$('page-intro').textContent=`${F.binderName(p)} · ${b.rows} × ${b.columns} · ${editable()?'Editable collection':'Read only'} · ${b.mode==='dex'?'Missing species have reserved pockets.':'Tap a filled pocket to find its Pokémon.'}`;$('browse-page').max=String(b.pages);$('browse-page-max').textContent=`of ${fmt(b.pages)}`;$('browse-prev').disabled=!page||page<=1;$('browse-next').disabled=!page||page>=b.pages;if(!page){$('browse-grid').replaceChildren();$('browse-status').textContent='Enter a valid page number.';return;}browsePage=page;makePocketGrid($('browse-grid'),p,page,null,0,(_,id)=>{if(!id)return;close('page-dialog');clearFilters();query=String(id);$('search').value=query;render({reset:true});$('tools').scrollIntoView({block:'start'});},true);const n=F.allPositions(p).filter(v=>v.page===page).length;$('browse-status').textContent=`${n} / ${b.rows*b.columns} pockets occupied on this side.`;}
   $('binder-browse-open').addEventListener('click',()=>{if(!session||!activeProfile()?.binder.configured)return;$('browse-page').value=String(Math.min(browsePage,activeProfile().binder.pages));show('page-dialog');renderBrowse();});
-  $('page-dialog').addEventListener('close',()=>{$('browse-grid').replaceChildren();});
+  $('page-dialog').addEventListener('close',()=>{if(!$('page-dialog').open)$('browse-grid').replaceChildren();});
   $('browse-page').addEventListener('input',renderBrowse);
   for(const [id,delta] of [['browse-prev',-1],['browse-next',1]])$(id).addEventListener('click',()=>{$('browse-page').value=String(Number($('browse-page').value)+delta);renderBrowse();});
   $('browse-unplaced').addEventListener('click',()=>{close('page-dialog');clearFilters();setFilter('unplaced');render({reset:true});$('tools').scrollIntoView({block:'start'});});
@@ -246,7 +274,7 @@
   $('profile-rename-from-picker').addEventListener('click',openProfileRename);
   $('profile-rename-dialog').addEventListener('close',()=>{profileRenameTarget=null;$('profile-name-input').value='';$('profile-rename-message').textContent='';});
   $('profile-rename-form').addEventListener('submit',async e=>{e.preventDefault();const s=session,target=profileRenameTarget;if(!s||target?.session!==s||$('profile-rename-save').disabled)return;let name;try{name=F.cleanProfileName($('profile-name-input').value);if(navigator.onLine===false)throw Error('Connect to the internet to rename your profile.');}catch(e){$('profile-rename-message').textContent=e.message;return;}$('profile-rename-save').disabled=true;$('profile-rename-message').textContent='Saving your profile name…';await enqueue(async()=>{if(session!==s||profileRenameTarget!==target)return;try{const t=await ensureToken(s);await API.rpc('pd_rename_profile',{new_name:name},t);if(session!==s)return;const snap=await loadSnapshot(t);if(session!==s)return;if(snap.me!==s.data.snapshot.me)throw Error('Account mismatch.');await save(s,{...s.data,snapshot:snap,lastSync:new Date().toISOString()});updateFamilyUI();if(profileRenameTarget===target){close('profile-rename-dialog');notify('Profile name updated.');}scheduleSync(0);}catch(e){if(profileRenameTarget===target)$('profile-rename-message').textContent=e.status===404?'Run the PocketDex 6.1 Supabase migration first.':e.message+' Try again or sync to check whether the name was saved.';}});if(profileRenameTarget===target)$('profile-rename-save').disabled=false;});
-  $('nav-dex').addEventListener('click',()=>{if(session)window.scrollTo(0,0);});
+  $('nav-dex').addEventListener('click',()=>{if(session){switchTab('binder-main');window.scrollTo(0,0);}});
   $('nav-binders').addEventListener('click',openProfiles);
   $('nav-pages').addEventListener('click',()=>{if(session)$('binder-browse-open').click();});
   $('nav-settings').addEventListener('click',()=>{if(session)openSettings();});

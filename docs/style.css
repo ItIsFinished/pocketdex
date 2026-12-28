@@ -269,3 +269,114 @@ dialog::backdrop { background: #080f1ab8; -webkit-backdrop-filter: blur(7px); ba
   .ring b { font-size: 20px; }
   .hero { padding: 12px; }
 }
+
+/* 6.3: actual top-level destinations, not modal sheets. The same floating
+   navigation remains above every screen in the normal document layer. */
+.signed-in .tab-screen[open] {
+  display: block;
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: min(100%, 820px);
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: clamp(10px,2vw,20px) max(var(--edge),env(safe-area-inset-right,0px)) calc(var(--nav-height) + env(safe-area-inset-bottom,0px) + 32px) max(var(--edge),env(safe-area-inset-left,0px));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overscroll-behavior: auto;
+}
+.signed-in .tab-screen:not([open]) { display: none; }
+.signed-in .tab-screen[open] > .sheet { padding: 0; }
+.signed-in .tab-screen .sheet-head {
+  position: static;
+  padding: 12px 0 14px;
+  margin: 0 0 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--glass-edge);
+}
+.signed-in .tab-screen .sheet-head::before,
+.signed-in .tab-screen .sheet-head .close { display: none; }
+.signed-in .tab-screen .sheet-head h2 { font-size: clamp(26px,5.4vw,36px); letter-spacing: -1px; }
+.signed-in .tab-screen .sheet-head h2:focus { outline: none; }
+.signed-in .tab-screen .sheet-intro { margin-bottom: 14px; }
+.signed-in #settings[open] .setting-section {
+  background: linear-gradient(155deg,#2b3745,#1d2936);
+  border: 1px solid var(--glass-edge);
+  border-radius: 23px;
+  margin: 12px 0;
+  padding: 16px;
+  box-shadow: inset 0 1px 0 #ffffff12,0 5px 20px #0002;
+}
+.signed-in #page-dialog[open] .page-nav {
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  background: #263442;
+  padding: 10px;
+}
+.signed-in #page-dialog[open] .pocket-grid { margin-top: 12px; }
+@media(min-width: 600px) {
+  .signed-in #page-dialog[open] { max-width: min(100%, 760px); }
+  .signed-in .tab-screen .sheet-head { padding-top: 20px; }
+}
+/* One moving lens instead of four independent selected backgrounds. The
+   dimensions follow the existing 5px inset / 3px gap four-column grid. */
+.app-nav { z-index: 25; }
+.app-nav-inner { position: relative; isolation: isolate; }
+.app-nav-inner::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  bottom: 5px;
+  left: calc(5px + var(--tab-index,0) * ((100% - 7px) / 4));
+  width: calc((100% - 19px) / 4);
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(155deg,#d6fff15c 0%,#80b7ad60 29%,#4a80784f 65%,#d2ffea24 100%);
+  border: 1px solid #d6ffeb48;
+  box-shadow: inset 0 1px 2px #f5fff66b,inset 0 -1px 2px #f5fff629,0 2px 9px #0004;
+  transition: left 360ms cubic-bezier(.22,.8,.25,1);
+}
+.app-nav button {
+  position: relative;
+  z-index: 1;
+  transition: color 180ms ease, transform 160ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.app-nav button[aria-current=page] {
+  background: transparent;
+  box-shadow: none;
+  color: #c4ffe6;
+}
+.app-nav button:not(:disabled):active { transform: scale(.94); background: #ffffff0e; }
+.app-nav button[aria-current=page] svg { animation: pd-glass-icon-in 280ms cubic-bezier(.2,.8,.3,1) both; }
+.app-nav button:focus-visible { outline-offset: -2px; }
+.signed-in .toast { z-index: 26; }
+@media(hover:hover) and (pointer:fine) {
+  .app-nav button[aria-current=page]:hover { background: transparent; color: #d5ffed; }
+  .app-nav button:not([aria-current]):not(:disabled):hover { background: #ffffff12; }
+}
+@keyframes pd-glass-icon-in { from { transform: scale(.9); opacity: .72; } to { transform: scale(1); opacity: 1; } }
+@keyframes pd-glass-tab-in { from { opacity: .58; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.signed-in .tab-screen[open] > .sheet, .signed-in #binder-main:not([hidden]) { animation: pd-glass-tab-in 220ms ease-out; }
+/* True forms still use the browser's modal top layer and focus trapping. */
+@keyframes pd-glass-sheet-in { from { opacity: .45; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+dialog[open]:not(.tab-screen) { animation: pd-glass-sheet-in 240ms cubic-bezier(.2,.8,.3,1) both; }
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .app-nav-inner::before { background: #365a4d; border-color: #9ac5b5; box-shadow: none; }
+  .signed-in #settings[open] .setting-section { background: #263441; border-color: #8294a5; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-nav-inner::before,.app-nav button,.app-nav button svg,.signed-in .tab-screen[open] > .sheet,.signed-in #binder-main:not([hidden]),dialog[open]:not(.tab-screen) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .app-nav button:not(:disabled):active { transform: none; }
+}

@@ -1,5 +1,5 @@
 /* PocketDex offline worker. The GitHub build hashes the app shell into this version. */
-const VERSION = 'v6.2-liquid-glass';
+const VERSION = 'v6.3-persistent-glass-tabs';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `pocketdex:${ROOT.pathname}:`;
 const SHELL = PREFIX + 'shell-' + VERSION;
