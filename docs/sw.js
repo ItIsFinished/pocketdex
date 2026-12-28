@@ -1,5 +1,5 @@
 /* PocketDex offline worker. The GitHub build hashes the app shell into this version. */
-const VERSION = 'v6.1-native-profile';
+const VERSION = 'v6.2-liquid-glass';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `pocketdex:${ROOT.pathname}:`;
 const SHELL = PREFIX + 'shell-' + VERSION;

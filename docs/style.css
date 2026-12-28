@@ -70,3 +70,202 @@ dialog::backdrop{background:#070f18b5;backdrop-filter:blur(5px);-webkit-backdrop
   .pocket-grid.wide .pocket-name,.pocket-grid.wide .pocket-empty{font-size:11px}
   .pocket-grid.wide + .pocket-scroll-note{display:block}
 }
+
+/* PocketDex 6.2 - Liquid Glass-inspired presentation.
+   The glass layer is reserved for controls and navigation. Collection tiles
+   are opaque materials for legibility and to avoid hundreds of blur layers. */
+:root {
+  --bg: #10151f;
+  --surface: #1b2430;
+  --surface2: #283440;
+  --border: #3c4b59;
+  --text: #f4f7fb;
+  --muted: #b2bfcc;
+  --accent: #91edc8;
+  --red: #ff8889;
+  --glass-solid: #263441;
+  --glass-fill: linear-gradient(155deg,rgba(117,143,165,.25),rgba(26,37,51,.76) 52%,rgba(28,44,51,.82));
+  --glass-edge: rgba(221,239,255,.24);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.05),0 9px 24px rgba(0,0,0,.24);
+  --nav-height: 86px;
+}
+body {
+  background: radial-gradient(ellipse at 95% 2%,#24534f 0,transparent 34rem),radial-gradient(ellipse at 4% 13%,#333852 0,transparent 29rem),var(--bg);
+  background-repeat: no-repeat;
+}
+.topbar {
+  background: transparent;
+  border: 0;
+  padding-bottom: 5px;
+}
+.brand img { border-radius: 14px; box-shadow: 0 4px 12px #0004; }
+.brand strong { font-size: 22px; font-weight: 750; letter-spacing: -.8px; }
+.brand span { color: var(--muted); font-weight: 600; letter-spacing: .6px; }
+/* Opaque fallback for platforms without backdrop-filter. */
+.icon-button,.profile-trigger,.searchbox,.segmented,.view-switch,.select-wrap select,.secondary,.app-nav-inner,.toast {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.icon-button,.profile-trigger,.profile-action,.compact { border-radius: 999px; }
+.profile-trigger { padding-inline: 8px 11px; }
+.profile-trigger .avatar { border-radius: 50%; }
+.avatar { border-radius: 50%; box-shadow: inset 0 1px 1px #fff2; }
+.profile-action { background: #263441; border-color: var(--glass-edge); }
+.hero {
+  border-radius: 30px;
+  background: radial-gradient(ellipse at 92% 10%,#355e59 0,transparent 65%),linear-gradient(145deg,#30384c,#202e3b 72%);
+  border-color: #ffffff30;
+  box-shadow: inset 0 1px 0 #ffffff1a,0 12px 30px #0003;
+}
+.hero h1 { font-weight: 730; letter-spacing: -1.25px; }
+.hero .eyebrow { color: #b4f0d9; font-weight: 680; letter-spacing: .9px; }
+.binder-switch { color: #e1ebe9; }
+.ring-track { stroke: #ffffff25; }
+.ring-fill { stroke: var(--accent); filter: drop-shadow(0 0 4px #91edc849); }
+.ring small { color: #d1dce1; }
+.stats strong { font-weight: 730; }
+.stats span { color: #d0dbe1; }
+.access-banner { border-radius: 12px; background: #183f37; color: #d2fae8; }
+.access-banner.readonly { background: #443927; color: #ffdfa5; }
+.access-banner.admin { background: #293d5a; color: #d9e8ff; }
+.binder-toolbar { border-radius: 22px; background: #202b38; border-color: #ffffff1c; }
+.syncbar { color: var(--muted); }
+.tools {
+  background: #17212d;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  padding: 8px;
+  margin: 0 -2px;
+  box-shadow: 0 6px 18px #0002;
+}
+.searchbox { height: 52px; border-radius: 999px; padding-inline: 15px 5px; }
+.searchbox input::placeholder { color: #b5c3d0; }
+.searchbox>svg { color: #c4d0da; }
+.clear { border-radius: 50%; }
+.segmented { border-radius: 999px; padding: 4px; gap: 2px; }
+.segmented button { border-radius: 999px; font-weight: 650; color: #c2cdd8; }
+.segmented .active,.view-switch button[aria-pressed=true],.app-nav button[aria-current=page] {
+  color: var(--accent);
+  background: linear-gradient(155deg,#678b8166,#50867939);
+  box-shadow: inset 0 1px 1px #e0fff045,inset 0 -1px 0 #e0fff015,0 2px 8px #0002;
+}
+.select-wrap select,.view-switch { border-radius: 999px; }
+.view-switch button { border-radius: 50%; }
+.view-switch button[aria-pressed=true] { color: var(--accent); }
+.select-wrap select { padding-left: 14px; padding-right: 24px; }
+.select-wrap:after { right: 12px; }
+.primary,.secondary { border-radius: 999px; font-weight: 680; }
+.primary { background: linear-gradient(160deg,#b1f6d7,#8bdfbd); color: #12382b; border: 1px solid #d0ffe6b0; box-shadow: inset 0 1px 0 #fff8,0 4px 12px #0002; }
+.secondary { color: var(--text); }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline-color: #aaf8dc; }
+@media(hover:hover) and (pointer:fine) {
+  .primary:not(:disabled):hover { filter: brightness(1.08); }
+  .secondary:not(:disabled):hover,.icon-button:not(:disabled):hover,.profile-trigger:hover { border-color: #b9e4e394; }
+}
+/* Art, lists and pockets remain standard, solid surfaces. */
+.pokemon { border-radius: 20px; background: linear-gradient(160deg,#263342,#202a36); border-color: #ffffff20; box-shadow: inset 0 1px 0 #ffffff08,0 3px 8px #0002; }
+.pokemon.collected { background: linear-gradient(155deg,#294c43,#223b36); border-color: #76c8a3a6; }
+.pokemon .name { font-weight: 650; }
+.pokemon .number { color: #bfccd6; }
+.pokemon.collected .number { color: #b7efda; }
+.art:before { background: radial-gradient(ellipse,#7894ab1f,transparent 70%); }
+.pokemon.collected .art:before { background: radial-gradient(ellipse,#83dcb43d,transparent 72%); }
+.check { background: #17222d; border-color: #8193a5; }
+.pokemon.collected .check { color: #143b2e; border-color: var(--accent); background: var(--accent); }
+.list .pokemon { border-radius: 18px; }
+/* Floating glass navigation; no full-width opaque strip behind it. */
+.app-nav {
+  inset: auto max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  border: 0; background: transparent; box-shadow: none; padding: 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+.app-nav-inner { pointer-events: auto; max-width: 520px; border-radius: 999px; padding: 5px; gap: 3px; }
+.app-nav button { min-height: 58px; border-radius: 999px; color: #d2dce5; gap: 3px; font-weight: 630; }
+.app-nav button svg { width: 24px; height: 24px; }
+.app-nav button[aria-current=page] { font-weight: 730; }
+.app-nav button:active { background: #ffffff1c; }
+.toast { border-radius: 22px; }
+/* Sheets and settings: use blur on the sheet, not each row. */
+dialog { background: #202a37; border-color: var(--glass-edge); border-radius: 30px; box-shadow: inset 0 1px 0 #ffffff20,0 24px 72px #0009; }
+dialog::backdrop { background: #080f1ab8; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.sheet-head { background: #202a37; border-color: #ffffff1c; }
+.sheet-head h2 { font-weight: 730; letter-spacing: -.8px; }
+.sheet-head .eyebrow { color: #b9cbd5; font-weight: 650; letter-spacing: .9px; }
+.sheet-head .close { color: #dce5ed; }
+.setting-section { border-color: #ffffff20; }
+.setting-section .secondary,.family-picker-actions button { border-radius: 17px; box-shadow: inset 0 1px 0 #ffffff13; padding-inline: 15px; }
+.auth-form input:not([type=checkbox]),.auth-form select,.binder-options select,.page-nav input,#legacy-list select,#invite-code { background: #111a25; color: var(--text); border-color: #506071; border-radius: 16px; }
+.auth-form input:focus,.auth-form select:focus { border-color: var(--accent); }
+.binder-fieldset { border-color: var(--border); border-radius: 19px; }
+.binder-group { border-radius: 21px; background: #263341; border-color: #ffffff20; }
+.profile-row { border-radius: 15px; background: #1d2936; border-color: #ffffff19; }
+.profile-row.current { background: #28433d; border-color: #84c9ac; }
+.binder-choice .binder-icon { border-radius: 12px; background: #354b4a; }
+.pocket { border-radius: 12px; background: #263443; border-color: #64748b66; }
+.pocket.occupied { background: #29483e; border-color: #82c7a2; }
+.pocket.selected { background: #335d50; border-color: var(--accent); }
+.lock-panel { border-radius: 34px; background: linear-gradient(145deg,#304250,#202f3b); border-color: #ffffff30; box-shadow: inset 0 1px 0 #ffffff24,0 18px 50px #0003; }
+.lock-art { border-radius: 25px; background: linear-gradient(150deg,#365d54,#23453c); border-color: #a1e6ca69; box-shadow: inset 0 1px 1px #ffffff30,0 6px 12px #0003; }
+/* Apply glass selectively when the browser can actually blur the background. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .icon-button,.profile-trigger,.searchbox,.segmented,.view-switch,.select-wrap select,.secondary {
+    background: var(--glass-fill);
+  }
+  .tools { background: rgba(19,28,40,.86); border-color: #ffffff12; -webkit-backdrop-filter: blur(20px) saturate(145%); backdrop-filter: blur(20px) saturate(145%); }
+  .app-nav-inner { background: linear-gradient(165deg,rgba(98,121,145,.43),rgba(22,33,46,.76) 65%,rgba(24,41,47,.83)); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%); box-shadow: inset 0 1px 0 #ffffff45,inset 0 -1px 0 #ffffff18,0 10px 32px #0006; }
+  dialog { background: rgba(31,42,55,.96); -webkit-backdrop-filter: blur(24px) saturate(135%); backdrop-filter: blur(24px) saturate(135%); }
+  .toast { background: rgba(45,65,75,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+}
+@media(max-width:599px) and (orientation:portrait) {
+  dialog { border-radius: 30px 30px 0 0; }
+  .sheet-head { padding-top: 25px; }
+  .sheet-head::before { content: ''; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 999px; background: #abb9c56b; }
+}
+@media(max-width:380px) {
+  .brand strong { font-size: 19px; }
+  .profile-trigger { padding: 6px; }
+  .hero { border-radius: 25px; }
+  .tools { padding: 6px; }
+  .select-wrap select { padding-left: 9px; padding-right: 20px; }
+  .select-wrap:after { right: 7px; }
+  .pokemon { border-radius: 16px; }
+}
+@media(max-height:520px) {
+  :root { --nav-height: 66px; }
+  .app-nav button { min-height: 44px; }
+  .app-nav button svg { width: 20px; height: 20px; }
+  .tools { position: static; }
+  .app-nav { bottom: calc(5px + env(safe-area-inset-bottom,0px)); }
+}
+/* Honor reduced transparency where supported; higher contrast on request.
+   Reduced-motion rules from v6.1 remain in effect. */
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  body { background: var(--bg); }
+  .icon-button,.profile-trigger,.searchbox,.segmented,.view-switch,.select-wrap select,.secondary,.app-nav-inner,.toast,.tools,dialog,.sheet-head { background: #263441; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: #8294a5; }
+  dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: #080f1ae8; }
+  .segmented .active,.view-switch button[aria-pressed=true],.app-nav button[aria-current=page] { background: #365a4d; color: #c1ffe6; }
+  .pokemon { border-color: #64748b; }
+  .pokemon.collected { border-color: var(--accent); }
+}
+/* Compact vertical rhythm keeps more of the collection visible on phones. */
+@media(max-width:599px) and (orientation:portrait) {
+  .hero { padding: 14px; }
+  .hero-top { gap: 8px; }
+  .hero h1 { margin-top: 2px; }
+  .ring { width: 88px; height: 88px; }
+  .ring b { font-size: 23px; }
+  .stats { margin-top: 8px; padding-bottom: 9px; }
+  .hero-footer { margin-top: 5px; padding-top: 0; }
+  .access-banner { padding: 7px 10px; }
+  .syncbar { padding: 0 2px; }
+  .binder-toolbar { padding: 9px 11px; }
+  .tools { gap: 6px; }
+  .searchbox { height: 48px; }
+}
+@media(max-width:340px) {
+  .ring { width: 78px; height: 78px; }
+  .ring b { font-size: 20px; }
+  .hero { padding: 12px; }
+}
