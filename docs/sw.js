@@ -1,5 +1,5 @@
 /* PocketDex offline worker. The GitHub build hashes the app shell into this version. */
-const VERSION = 'v7.0-tcg-binders';
+const VERSION = 'v7.1-delete-binders';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `pocketdex:${ROOT.pathname}:`;
 const SHELL = PREFIX + 'shell-' + VERSION;
