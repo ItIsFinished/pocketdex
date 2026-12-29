@@ -1,10 +1,11 @@
 /* PocketDex offline worker. The GitHub build hashes the app shell into this version. */
-const VERSION = 'v6.3-persistent-glass-tabs';
+const VERSION = 'v7.0-tcg-binders';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = `pocketdex:${ROOT.pathname}:`;
 const SHELL = PREFIX + 'shell-' + VERSION;
 const ART = PREFIX + 'art-v1';
-const FILES = ['./','./index.html','./style.css','./dex.js','./art-config.js','./vault.js','./config.js','./family.js','./app.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const TCG_ART = PREFIX + 'tcg-art-v1';
+const FILES = ['./','./index.html','./style.css','./dex.js','./art-config.js','./vault.js','./tcg.js','./config.js','./family.js','./app.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const urls = new Set(FILES.map(p=>new URL(p,ROOT).href));
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(FILES.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));await self.skipWaiting();})());
@@ -16,9 +17,10 @@ function isArt(url){return (url.origin===ROOT.origin&&url.pathname.startsWith(RO
 self.addEventListener('fetch', event => {
   const req=event.request;if(req.method!=='GET')return;
   const u=new URL(req.url);
-  if(isArt(u)){
+  const tcgArt=u.origin==='https://assets.tcgdex.net'&&/\/low\.webp$/.test(u.pathname);
+  if(isArt(u)||tcgArt){
     event.respondWith((async()=>{
-      let c;try{c=await caches.open(ART);const hit=await c.match(req.url,{ignoreVary:true});if(hit)return hit;}catch(e){}
+      let c;try{c=await caches.open(tcgArt?TCG_ART:ART);const hit=await c.match(req.url,{ignoreVary:true});if(hit)return hit;}catch(e){}
       const res=await fetch(req);if(c&&res.ok&&(res.headers.get('Content-Type')||'').startsWith('image/')){try{await c.put(req.url,res.clone());}catch(e){}}
       return res;
     })());return;

@@ -41,7 +41,8 @@ jobs:
           node --check docs/app.js
           node --check docs/config.js
           node --check docs/family.js
-          node --test tools/vault.test.cjs tools/family.test.cjs tools/app.test.cjs
+          node --check docs/tcg.js
+          node --test tools/vault.test.cjs tools/family.test.cjs tools/app.test.cjs tools/tcg.test.cjs
           node --check docs/sw.js
           node --check docs/dex.js
       - uses: actions/upload-pages-artifact@v3
